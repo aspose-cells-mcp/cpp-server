@@ -1,99 +1,97 @@
 # Aspose.Cells for C++ MCP Server
 
-Documentation and API retrieval deployment, following the Words C++ server Git-submodule layout. This service does not execute spreadsheet operations.
+Connect an MCP client to Aspose.Cells for C++ documentation, code examples, and API signatures. The server retrieves guidance for spreadsheet operations. It does not execute C++ programs or modify workbooks.
 
-## Components
+This repository pins the shared engine and the Cells C++ plugin, registers the plugin, and provides setup, launch, and ingestion scripts. To serve your own index, configure the stores and publish both source collections.
 
-- `engine/`: https://github.com/aspose-core-mcp/context-engine.git pinned at `3345c541c50d9cd17139639c57e12afa9383e11d`.
-- `plugins/cells-cpp/`: https://github.com/aspose-cells-mcp/cpp-plugin.git pinned by the parent repository gitlink.
-- `config/product-platform-plugins.json`: registers only the Cells C++ plugin.
-- The shared engine provides the native Cells C++ route.
+[Setup](docs/setup.md) · [Source preparation](docs/ingestion.md) · [Connect a client](docs/clients.md)
 
-Clone the server normally, then run setup to initialize only these two submodules. Do not use recursive submodule initialization: the engine contains historical corpus submodules. Commit both gitlinks and `.gitmodules` with the server files when publishing.
+## Project family
 
-## Setup
+These repositories work together to provide documentation-backed MCP services for Aspose.Cells for C++. The **aspose-core-mcp** organization maintains the shared engine, and **aspose-cells-mcp** maintains the Cells/C++ components.
 
-Requires Git, Python 3.12+, network access for the engine/dependencies, and access to both component repositories. Run from cpp-server:
+| Repository | Responsibility |
+| --- | --- |
+| [context-engine](https://github.com/aspose-core-mcp/context-engine) | Shared documentation ingestion, indexing, retrieval, and MCP infrastructure |
+| [cpp-plugin](https://github.com/aspose-cells-mcp/cpp-plugin) | Aspose.Cells for C++ documentation and API extraction and retrieval configuration |
+| [cpp-server](https://github.com/aspose-cells-mcp/cpp-server) **(this repository)** | Deployment helpers that combine pinned engine and plugin versions |
+
+## Get the server
+
+```sh
+git clone https://github.com/aspose-cells-mcp/cpp-server.git
+cd cpp-server
+```
+
+The engine and plugin are pinned to specific commits. Setup initializes only these immediate components. Do not clone recursively: the engine retains historical documentation submodules that this deployment does not need.
+
+## Setup and verification
+
+Requires Git and Python 3.12 or newer. From the repository root:
 
 ```powershell
-./scripts/setup.ps1
-# If the Python launcher is unavailable:
-./scripts/setup.ps1 -Python 'C:\Users\tahir\AppData\Local\Programs\Python\Python312\python.exe'
+.\scripts\setup.ps1
 ```
 
 Linux:
 
 ```sh
-PYTHON=python3.12 sh scripts/setup.sh
+sh scripts/setup.sh
 ```
 
-Setup initializes the two submodules at their recorded commits, creates `.venv` and `plugins/cells-cpp/.venv`, installs the engine, and validates registration and worker extraction. It does not ingest content or deploy services.
+Setup installs the engine into `.venv`, creates a separate plugin interpreter, and verifies registration, retrieval-profile loading, and fixture extraction. It does not download corpora or publish content. Preserve uncommitted submodule edits before running setup. See [registration details](REGISTRATION.md) for component revisions and additional tests.
 
-## Start the server
+## Run the server
 
-Configure persistence, retrieval, credentials and embeddings using `engine/README.md`. Always use the wrapper and the native engine entry point:
+Configure stores, credentials and embeddings using the [setup guide](docs/setup.md). Start the native API from the server root.
+
+**Windows PowerShell**
 
 ```powershell
-./scripts/run-engine.ps1 -m uvicorn adcs.api.main:app --host 127.0.0.1 --port 8080
+.\scripts\run-engine.ps1 api
 ```
+
+**Linux**
 
 ```sh
 sh scripts/run-engine.sh -m uvicorn adcs.api.main:app --host 127.0.0.1 --port 8080
 ```
 
-MCP URL: `http://127.0.0.1:8080/cells/cpp/mcp/v1/streamable-http`.
-Initialization returns `aspose-cells-cpp-mcp`; the route enforces `aspose.cells` and `cpp`. Remote clients require a reachable deployment URL.
+Both launchers select the Cells C++ catalog and run from `engine/`. See [worker setup](docs/setup.md#queued-ingestion) for queued jobs.
 
-For queued ingestion, use the same wrapper with `-m celery -A adcs.worker.celery_app:celery_app worker --loglevel=info` and the platform-specific Celery configuration described by the engine.
+## Populate content and connect
 
-## Prepare sources
+Follow [source preparation and ingestion](docs/ingestion.md), validate extraction, and explicitly publish indexed content. Then configure a client with your deployment's endpoint:
 
-Both repositories are restricted to `english/cpp`. Run from cpp-server, only when the destination folders do not already exist:
-
-```powershell
-$env:GIT_LFS_SKIP_SMUDGE = '1'
-New-Item -ItemType Directory -Force engine/sources | Out-Null
-git clone --depth 1 --filter=blob:none --sparse --branch master https://github.com/aspose-cells-mcp/docs.git engine/sources/documentation-current
-if ($LASTEXITCODE -ne 0) { throw 'Documentation clone failed.' }
-git -C engine/sources/documentation-current sparse-checkout set english/cpp
-if ($LASTEXITCODE -ne 0) { throw 'Documentation checkout failed.' }
-git clone --depth 1 --filter=blob:none --sparse --branch main https://github.com/aspose-cells-mcp/reference.git engine/sources/api-reference
-if ($LASTEXITCODE -ne 0) { throw 'API clone failed.' }
-git -C engine/sources/api-reference sparse-checkout set english/cpp
-if ($LASTEXITCODE -ne 0) { throw 'API checkout failed.' }
-$env:PYTHONPATH = (Resolve-Path plugins/cells-cpp/src).Path
-./plugins/cells-cpp/.venv/Scripts/python.exe -m adcs_cells_cpp.gist_examples --source-root engine/sources/documentation-current/english/cpp --cache plugins/cells-cpp/sources/gist-examples.json --resolve-history
-if ($LASTEXITCODE -ne 0) { throw 'Gist preparation failed.' }
+```text
+http://127.0.0.1:8080/cells/cpp/mcp/v1/streamable-http
 ```
 
-On Linux use the same Git commands, `export GIT_LFS_SKIP_SMUDGE=1`, and:
+See [client setup](docs/clients.md) for remote connections, authentication and GitHub Copilot configuration.
 
-```sh
-PYTHONPATH=plugins/cells-cpp/src plugins/cells-cpp/.venv/bin/python -m adcs_cells_cpp.gist_examples --source-root engine/sources/documentation-current/english/cpp --cache plugins/cells-cpp/sources/gist-examples.json --resolve-history
-```
+## Scope
 
-The Gist cache belongs to the plugin submodule. Source checkouts belong to the engine workspace. Python/.NET reference sources are not used.
+Only `aspose.cells.cpp` is registered; the catalog has no compositions. The Cells C++ route fixes the product and language. The shared engine also defines generic and other product routes. Their presence does not register additional plugins. Registration does not populate indexes or grant access to source repositories.
 
-## Validate and publish
+## Files
 
-```powershell
-./scripts/ingest.ps1 --source-kind both --timeout 300
-# After successful validation and store configuration:
-./scripts/ingest.ps1 --source-kind docs --publish --timeout 300
-./scripts/ingest.ps1 --source-kind apiref --publish --timeout 300
-```
+| Path | Purpose |
+| --- | --- |
+| `engine/` | Pinned context-engine submodule |
+| `plugins/cells-cpp/` | Pinned Cells C++ plugin submodule |
+| `config/product-platform-plugins.json` | Deployment registration catalog |
+| `scripts/setup.*` | Initialize components and verify registration |
+| `scripts/run-engine.*` | Launch engine commands with deployment catalogs |
+| `scripts/ingest.*` | Cells ingestion with explicit workspace and interpreter |
+| `scripts/verify_registration.py` | Fixture-based integration check |
+| `docs/` | Setup, ingestion and client guides |
+| `tests/` | Native endpoint, scope and application startup tests |
+| `REGISTRATION.md` | Component revisions, checks and publication order |
 
-On Linux substitute `sh scripts/ingest.sh` and the same arguments. Do not change sources or overlap ingestion during publication. Validation without `--publish` does not populate retrieval stores.
+Submodules pin exact commits. Updating an upstream branch does not update this deployment automatically. Publish component commits first, then update the parent references and rerun verification.
 
-## Tests and CI
+## Validation and licenses
 
-```powershell
-./.venv/Scripts/python.exe scripts/verify_registration.py
-./plugins/cells-cpp/.venv/Scripts/python.exe -m unittest discover -s plugins/cells-cpp/tests -v
-./.venv/Scripts/python.exe -m pip install pytest
-./.venv/Scripts/python.exe -m pytest -q tests
-```
+GitHub Actions checks the scripts and catalog, runs setup, and executes the plugin and server tests. See [registration and verification](REGISTRATION.md) for the selected revisions, test commands, and limits of the recorded results.
 
-Linux uses each environment's `bin/python`. CI initializes both component submodules and runs registration, plugin and server tests. Hosted CI has not been run locally.
-
-The shared engine retains its generic and other-product routes. Only Cells is registered in this deployment's catalog. Engine/plugin licenses and attribution remain with their components; no new license is asserted for the deployment helpers.
+Engine and plugin license texts and notices are supplied by their respective pinned repositories. Preserve them when distributing those components. This repository is licensed under [MIT](LICENSE), copyright (c) 2001–2026 Aspose Pty Ltd.
