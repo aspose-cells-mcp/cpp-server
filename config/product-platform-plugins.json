@@ -1,0 +1,6 @@
+{
+  "plugins": [
+    "../plugins/cells-cpp/plugin.json"
+  ],
+  "compositions": []
+}
