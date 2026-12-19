@@ -1,4 +1,4 @@
-# Aspose.Cells C++ MCP registration
+﻿# Aspose.Cells C++ MCP registration
 
 This deployment registers only `aspose.cells.cpp` through
 `config/product-platform-plugins.json`; its compositions list is empty.
@@ -8,7 +8,7 @@ This deployment registers only `aspose.cells.cpp` through
 | Component | Repository | Selected commit |
 | --- | --- | --- |
 | Engine | https://github.com/aspose-core-mcp/context-engine | `3345c541c50d9cd17139639c57e12afa9383e11d` |
-| Cells C++ plugin | https://github.com/aspose-cells-mcp/cpp-plugin | `5fdb5cb4b8930dad763f129b62ae9f63e4b09caf` |
+| Cells C++ plugin | https://github.com/aspose-cells-mcp/cpp-plugin | `bc93465bc1ac7e46d70d8bccb32bbe615ac0e322` |
 
 The engine supplies the native Cells C++ GET and POST handlers. The server uses `adcs.api.main:app` directly.
 
