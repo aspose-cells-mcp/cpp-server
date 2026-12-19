@@ -1,10 +1,10 @@
 # Aspose.Cells for C++ MCP Server
 
-Connect an MCP client to Aspose.Cells for C++ documentation, code examples, and API signatures. The server retrieves guidance for spreadsheet operations. It does not execute C++ programs or modify workbooks.
+Deploy the Aspose context engine with the Aspose.Cells for C++ extraction plugin registered, then connect an MCP-compatible AI client to documentation and API tools.
 
-This repository pins the shared engine and the Cells C++ plugin, registers the plugin, and provides setup, launch, and ingestion scripts. To serve your own index, configure the stores and publish both source collections.
+This repository supplies a pinned engine/plugin composition, its catalog, and setup, launch, and ingestion helpers. It does not bundle indexed documentation, provision infrastructure, or supply a hosted endpoint.
 
-[Setup](docs/setup.md) · [Source preparation](docs/ingestion.md) · [Connect a client](docs/clients.md)
+[Setup](docs/setup.md) · [Source preparation](docs/ingestion.md) · [Connect a client](docs/clients.md) · [Release placeholders](docs/public-release.md)
 
 ## Project family
 
@@ -43,12 +43,14 @@ Setup installs the engine into `.venv`, creates a separate plugin interpreter, a
 
 ## Run the server
 
-Configure stores, credentials and embeddings using the [setup guide](docs/setup.md). Start the native API from the server root.
+Before starting the API, [configure the deployment](docs/setup.md#configure-the-runtime) and [publish the documentation and API reference](docs/ingestion.md). Setup alone provides no searchable content.
+
+Run one of the following commands from the server root. Both commands select the Cells C++ catalog and bind the API to loopback on port 8080. If the port is in use, choose another port and update the client and health-check URLs accordingly. Follow the [deployment guide](docs/setup.md#verify-serving) before exposing the service to clients.
 
 **Windows PowerShell**
 
 ```powershell
-.\scripts\run-engine.ps1 api
+.\scripts\run-engine.ps1 -m uvicorn adcs.api.main:app --host 127.0.0.1 --port 8080
 ```
 
 **Linux**
@@ -57,21 +59,13 @@ Configure stores, credentials and embeddings using the [setup guide](docs/setup.
 sh scripts/run-engine.sh -m uvicorn adcs.api.main:app --host 127.0.0.1 --port 8080
 ```
 
-Both launchers select the Cells C++ catalog and run from `engine/`. See [worker setup](docs/setup.md#queued-ingestion) for queued jobs.
-
 ## Populate content and connect
 
-Follow [source preparation and ingestion](docs/ingestion.md), validate extraction, and explicitly publish indexed content. Then configure a client with your deployment's endpoint:
-
-```text
-http://127.0.0.1:8080/cells/cpp/mcp/v1/streamable-http
-```
-
-See [client setup](docs/clients.md) for remote connections, authentication and GitHub Copilot configuration.
+For a new index or a content refresh, follow the [ingestion guide](docs/ingestion.md). For the commands above, use `http://127.0.0.1:8080/cells/cpp/mcp/v1/streamable-http` and verify the [client connection](docs/clients.md#verify-the-connection).
 
 ## Scope
 
-Only `aspose.cells.cpp` is registered; the catalog has no compositions. The Cells C++ route fixes the product and language. The shared engine also defines generic and other product routes. Their presence does not register additional plugins. Registration does not populate indexes or grant access to source repositories.
+Only `aspose.cells.cpp` is registered; the catalog has no compositions. The Cells C++ route fixes the product and language. Registration does not populate indexes or grant access to source repositories.
 
 ## Files
 
@@ -86,12 +80,12 @@ Only `aspose.cells.cpp` is registered; the catalog has no compositions. The Cell
 | `scripts/verify_registration.py` | Fixture-based integration check |
 | `docs/` | Setup, ingestion and client guides |
 | `tests/` | Native endpoint, scope and application startup tests |
-| `REGISTRATION.md` | Component revisions, checks and publication order |
+| `REGISTRATION.md` | Component revisions and verification steps |
 
 Submodules pin exact commits. Updating an upstream branch does not update this deployment automatically. Publish component commits first, then update the parent references and rerun verification.
 
 ## Validation and licenses
 
-GitHub Actions checks the scripts and catalog, runs setup, and executes the plugin and server tests. See [registration and verification](REGISTRATION.md) for the selected revisions, test commands, and limits of the recorded results.
+GitHub Actions checks the scripts and catalog, runs setup, and executes the plugin and server tests. See [registration and verification](REGISTRATION.md) for the selected revisions, test commands and expected responses.
 
 Engine and plugin license texts and notices are supplied by their respective pinned repositories. Preserve them when distributing those components. This repository is licensed under [MIT](LICENSE), copyright (c) 2001–2026 Aspose Pty Ltd.

@@ -1,10 +1,10 @@
 # Connect an MCP client
 
-The Aspose.Cells for C++ endpoint is `/cells/cpp/mcp/v1/streamable-http`. For the local launch command in the README, its URL is `http://127.0.0.1:8080/cells/cpp/mcp/v1/streamable-http`. Remote clients need the URL exposed by your deployment.
+With the [README launch commands](../README.md#run-the-server), the endpoint on the same machine is `http://127.0.0.1:8080/cells/cpp/mcp/v1/streamable-http`. For a remote deployment, replace this URL with the full HTTPS endpoint.
 
 ## GitHub Copilot in VS Code
 
-A VS Code workspace `.vscode/mcp.json` server entry has this shape:
+Save the following example as `.vscode/mcp.json`. If the file already exists, add only the `cells-cpp` entry to its `servers` object.
 
 ```json
 {
@@ -17,7 +17,7 @@ A VS Code workspace `.vscode/mcp.json` server entry has this shape:
 }
 ```
 
-For a remote server, replace the loopback URL with the HTTPS endpoint provided by your deployment. Configure credentials according to your engine's authentication settings and your client's supported credential mechanism; this example supplies no credentials. Keep secrets out of committed files.
+Configure credentials according to your engine's authentication settings and your client's supported credential mechanism; this example supplies no credentials. Keep secrets out of committed files.
 
 ## Other clients
 

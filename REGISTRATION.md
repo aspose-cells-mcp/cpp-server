@@ -2,15 +2,13 @@
 
 This deployment registers only `aspose.cells.cpp` through
 `config/product-platform-plugins.json`; its compositions list is empty.
-The shared engine also supports TeX and Total C++ routes, but this deployment
-does not register those plugins or a Total composition.
 
 ## GitHub components
 
 | Component | Repository | Selected commit |
 | --- | --- | --- |
 | Engine | https://github.com/aspose-core-mcp/context-engine | `3345c541c50d9cd17139639c57e12afa9383e11d` |
-| Cells C++ plugin | https://github.com/aspose-cells-mcp/cpp-plugin | `63022ca9034e08081a538411d3aea7abb59ada93` |
+| Cells C++ plugin | https://github.com/aspose-cells-mcp/cpp-plugin | `5fdb5cb4b8930dad763f129b62ae9f63e4b09caf` |
 
 The engine supplies the native Cells C++ GET and POST handlers. The server uses `adcs.api.main:app` directly.
 
@@ -41,8 +39,7 @@ running setup or updating submodules.
 The run helpers set `ADCS_PRODUCT_PLUGIN_CATALOG` and
 `ADCS_RETRIEVAL_PLUGIN_CATALOG` to this deployment's catalog. The Cells endpoint
 is `/cells/cpp/mcp/v1/streamable-http`; it enforces `aspose.cells` and `cpp`, and
-initialization returns server name `aspose-cells-cpp-mcp`. With the README's
-port setting, its URL is `http://127.0.0.1:8080/cells/cpp/mcp/v1/streamable-http`.
+initialization returns server name `aspose-cells-cpp-mcp`. The README launch commands expose `http://127.0.0.1:8080/cells/cpp/mcp/v1/streamable-http` on the same machine. See the [client guide](docs/clients.md).
 
 The registration script loads the catalog and retrieval profile, runs the isolated worker on documentation and API fixtures, validates the response schemas, and checks `Aspose.Cells.Workbook.Save` overloads and PDF retrieval targets.
 
@@ -53,12 +50,12 @@ The registration script loads the catalog and retrieval profile, runs the isolat
 .\.venv\Scripts\python.exe -m pytest -q tests
 ```
 
-Run the C++ engine regression suites from the engine directory.
+Run the Cells C++ engine regression suite from the engine directory.
 
 ```powershell
 Push-Location engine
 try {
-    ..\.venv\Scripts\python.exe -m pytest -q tests/test_cells_cpp_mcp.py tests/test_words_cpp_mcp.py tests/test_tex_cpp_mcp.py tests/test_total_cpp_mcp.py
+    ..\.venv\Scripts\python.exe -m pytest -q tests/test_cells_cpp_mcp.py
 } finally {
     Pop-Location
 }
@@ -76,27 +73,6 @@ After [publishing both sources](README.md#populate-content-and-connect), connect
 | `get_symbol` | `Aspose.Cells.Workbook.Save` | Distinct C++ signatures and links under `https://reference.aspose.com/cells/cpp/` |
 | `list_members` | `Aspose.Cells.Workbook` | Members scoped to the Cells C++ workbook class |
 
-Record the source revisions and publication results for the environment under test. Check relevance separately when using deterministic test embeddings. Retrieval checks do not compile or execute the examples.
+## Automated checks
 
-## Verification evidence and CI
-
-Local Windows verification with the selected components passed registration, profile loading and worker extraction, plus the following tests.
-
-| Suite | Passed |
-| --- | ---: |
-| Cells C++ plugin | 16 |
-| Server, including startup with in-memory stores | 44 |
-| Cells, Words, TeX and Total C++ engine endpoints | 188 |
-
-The [GitHub Actions workflow](.github/workflows/tests.yml) checks shell syntax, catalog JSON and component URL placeholders, initializes the immediate submodules, then runs setup and the plugin and server suites. The engine suites above are a separate local check. These results do not establish hosted CI success, full corpus coverage or persistent retrieval on a new deployment.
-
-## Publishing component updates
-
-1. Commit and push intended engine/plugin changes to their own repositories.
-2. Select those published commits in the local submodule checkouts.
-3. Stage `engine` and `plugins/cells-cpp` in this parent repository, along with
-   any changed workflow or documentation files.
-4. Review, commit, and push the parent repository, then verify GitHub Actions.
-
-A parent push does not upload uncommitted component files. All referenced
-commits must be available from the repositories declared in `.gitmodules`.
+The [GitHub Actions workflow](.github/workflows/tests.yml) checks shell syntax, catalog JSON and component URL placeholders, initializes the immediate submodules, then runs setup and the plugin and server suites. Run the endpoint suite separately to check the pinned engine. Verify retrieval against published content before making the endpoint available to clients.
